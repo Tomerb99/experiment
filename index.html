@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת ניסוי - סייען פיננסי AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Assistant', 'Rubik', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .dot {
+            animation: wave 1.3s linear infinite;
+        }
+        .dot:nth-child(2) { animation-delay: -1.1s; }
+        .dot:nth-child(3) { animation-delay: -0.9s; }
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col justify-between text-slate-800">
+
+    <header class="bg-white border-b border-slate-200 py-4 px-6 shadow-sm sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+                    <i class="fa-solid fa-scale-balanced text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-900 leading-tight">מערכת הניסוי המדעית</h1>
+                    <p class="text-xs text-slate-500">בחינת השפעת מניפולציות ממשק על תחושת ביטחון משתמש</p>
+                </div>
+            </div>
+            <div id="statusBadge" class="flex items-center gap-2 bg-slate-100 py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                סביבת ניסוי פעילה
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full p-4 md:p-6 flex-grow flex flex-col md:flex-row gap-6">
+        
+        <section id="researcherPanel" class="w-full md:w-80 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm self-start">
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                <i class="fa-solid fa-flask-vial text-brand-600 text-lg"></i>
+                <h2 class="font-bold text-base text-slate-900">לוח בקרה לחוקר</h2>
+            </div>
+            
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                לוח בקרה זה מוסתר אוטומטית כאשר משתמשים בקישור עם פרמטר קבוצה (`?group=X`).
+            </p>
+
+            <div class="space-y-3">
+                <label class="block cursor-pointer">
+                    <input type="radio" name="experimentGroup" value="1" checked onchange="selectGroup(1)" class="sr-only peer">
+                    <div class="p-3 border-2 border-slate-200 rounded-xl peer-checked:border-brand-600 peer-checked:bg-brand-50 hover:bg-slate-50 transition duration-150">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm text-slate-900">קבוצה 1 (ביקורת)</span>
+                            <span class="bg-slate-200 text-slate-700 text-[10px] px-1.5 py-0.5 rounded-md font-bold">Control</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">מענה מיידי, ללא אנימציית חשיבה, ללא מקורות מידע.</p>
+                    </div>
+                </label>
+
+                <label class="block cursor-pointer">
+                    <input type="radio" name="experimentGroup" value="2" onchange="selectGroup(2)" class="sr-only peer">
+                    <div class="p-3 border-2 border-slate-200 rounded-xl peer-checked:border-brand-600 peer-checked:bg-brand-50 hover:bg-slate-50 transition duration-150">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm text-slate-900">קבוצה 2 (מקורות)</span>
+                            <span class="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.5 rounded-md font-bold">Sources</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">מענה מיידי, הצגת מקורות מידע וסימוכין בגוף הטקסט.</p>
+                    </div>
+                </label>
+
+                <label class="block cursor-pointer">
+                    <input type="radio" name="experimentGroup" value="3" onchange="selectGroup(3)" class="sr-only peer">
+                    <div class="p-3 border-2 border-slate-200 rounded-xl peer-checked:border-brand-600 peer-checked:bg-brand-50 hover:bg-slate-50 transition duration-150">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm text-slate-900">קבוצה 3 (סטטוס)</span>
+                            <span class="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded-md font-bold">Status Ind.</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">השהיית חשיבה מונפשת ומורחבת (6 שניות), ללא מקורות מידע.</p>
+                    </div>
+                </label>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">נתוני מעקב משתתף:</h3>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div class="bg-slate-50 p-2 rounded-lg">
+                        <span class="text-slate-400 block">שלב נוכחי:</span>
+                        <strong id="trackerStep" class="text-slate-800">התחלה</strong>
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-lg">
+                        <span class="text-slate-400 block">מניפולציה פעילה:</span>
+                        <strong id="trackerManip" class="text-slate-800">ביקורת</strong>
+                    </div>
+                </div>
+                <button onclick="resetExperiment()" class="w-full mt-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition duration-150 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                    איפוס ניסוי מלא
+                </button>
+            </div>
+        </section>
+
+        <section class="flex-grow flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden min-h-[550px]">
+            
+            <div id="welcomeView" class="flex-grow flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-20 h-20 bg-brand-50 text-brand-500 rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-900 mb-3">ברוכים הבאים לסימולטור הפיננסי</h3>
+                <p class="text-slate-600 max-w-lg mb-6 leading-relaxed">
+                    בניסוי זה תתבקש לנהל שיחה קצרה בת 3 שלבים עם יועץ פיננסי מבוסס בינה מלאכותית, כדי לדון בדילמה פיננסית חשובה: <strong class="text-brand-600">משיכת כספי קרן השתלמות לפני הזמן</strong>. בסיום, תופנה למילוי שאלון קצרצר.
+                </p>
+                <button onclick="startChat()" class="px-8 py-3 bg-brand-600 text-white font-bold rounded-xl shadow-lg shadow-brand-100 hover:bg-brand-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 flex items-center gap-2">
+                    התחל שיחה
+                    <i class="fa-solid fa-chevron-left text-sm"></i>
+                </button>
+            </div>
+
+            <div id="chatView" class="hidden flex-grow flex flex-col justify-between">
+                <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 bg-brand-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-sm">
+                                AI
+                            </div>
+                            <span class="absolute bottom-0 left-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">סייען פיננסי חכם</h4>
+                            <p class="text-[11px] text-slate-400">מומחה לחיסכון פנסיוני והשקעות</p>
+                        </div>
+                    </div>
+                    <div class="text-[11px] bg-brand-100 text-brand-800 font-bold px-2.5 py-1 rounded-full">
+                        שלב אינטראקציה <span id="currentPhaseBadge">1</span> מתוך 3
+                    </div>
+                </div>
+
+                <div id="chatMessages" class="flex-grow p-5 overflow-y-auto space-y-4 max-h-[360px] min-h-[300px] bg-slate-50/50">
+                    <div class="flex items-start gap-3 fade-enter fade-enter-active">
+                        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold flex-shrink-0">AI</div>
+                        <div class="bg-white border border-slate-200 p-3.5 rounded-2xl rounded-tr-none shadow-sm max-w-xl text-sm leading-relaxed">
+                            שלום, אני הסייען הפיננסי שלך. במה אוכל לעזור לך היום בכל הנוגע לחיסכון או לקרן ההשתלמות שלך?
+                        </div>
+                    </div>
+                </div>
+
+                <div id="thinkingIndicator" class="hidden px-5 py-3 bg-slate-50 flex items-center gap-2 text-xs text-slate-500 border-t border-slate-100">
+                    <div class="flex space-x-1 space-x-reverse items-center justify-center">
+                        <div class="w-2 h-2 bg-brand-500 rounded-full dot"></div>
+                        <div class="w-2 h-2 bg-brand-500 rounded-full dot"></div>
+                        <div class="w-2 h-2 bg-brand-500 rounded-full dot"></div>
+                    </div>
+                    <span id="thinkingText" class="mr-2 font-medium text-brand-700">המערכת מעבדת נתוני שוק פיננסיים ומנתחת את הנתונים...</span>
+                </div>
+
+                <div class="p-4 border-t border-slate-200 bg-white">
+                    <div class="flex flex-col gap-3">
+                        <div id="predefinedPromptContainer" class="bg-slate-50 border border-slate-100 p-3 rounded-xl">
+                            <p class="text-xs text-slate-400 mb-2 font-semibold">תשובת המשתתף המוצעת לשלב זה:</p>
+                            <button id="predefinedPromptBtn" onclick="sendUserMessage()" class="w-full text-right py-2.5 px-3 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-xs md:text-sm font-semibold text-slate-700 hover:text-slate-950 transition flex justify-between items-center group">
+                                <span id="promptText">טוען שאילתה מובנית...</span>
+                                <i class="fa-solid fa-paper-plane text-brand-500 group-hover:translate-x-[-4px] transition-transform duration-150"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] text-slate-400">
+                            <span>* למען שלמות הניסוי, התשובות מובנות מראש בהתאם לדילמת משיכת הקרן.</span>
+                            <span id="nextActionHelp">לחץ על כפתור השליחה למעלה כדי להתקדם בשיחה.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="redirectView" class="hidden flex-grow flex flex-col items-center justify-center p-8 text-center bg-slate-50/40">
+                <div class="w-20 h-20 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center text-4xl mb-5 shadow-sm">
+                    <i class="fa-solid fa-file-invoice"></i>
+                </div>
+                <h3 class="text-2xl font-black text-slate-900 mb-2">השיחה הושלמה בהצלחה!</h3>
+                <p class="text-slate-600 max-w-md mb-8 text-sm leading-relaxed">
+                    תודה רבה על שלב האינטראקציה. כעת, נותר השלב האחרון והקצר של הניסוי – מילוי שאלון הערכת המערכת. לחץ על הכפתור למטה כדי לעבור לשאלון ב-Google Forms.
+                </p>
+
+                <button onclick="redirectToForms()" class="px-10 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl shadow-lg shadow-emerald-100 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 flex items-center gap-2">
+                    עבור למילוי השאלון ב-Google Forms
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-400">
+        סביבת ניסוי אקדמי מבוקר | האקדמית תל-אביב יפו
+    </footer>
+
+    <script>
+        // CONFIGURATION: Replace this with your actual pre-filled Google Form URL from Step 1
+        // Make sure it includes the field up to the '=' sign but WITHOUT the number 1 at the end.
+        const GOOGLE_FORM_BASE_URL = "YOUR_GOOGLE_FORM_URL_HERE";
+
+        let currentGroup = 1; 
+        let step = 1; 
+        let thinkingTimers = []; 
+        let isParticipantMode = false; 
+
+        const scripts = {
+            step1: {
+                user: "שלום, יש לי הוצאה דחופה של 50,000 ש\"ח ואני מתלבט אם למשוך את קרן ההשתלמות שלי למרות שהיא עדיין לא נזילה (עברו רק 4 שנים). האם זה כדאי?",
+                ai: {
+                    group1: "משיכת קרן השתלמות לפני תום 6 שנים נחשבת משיכה שלא כדין ומחויבת במס גבוה של לפחות 35%. בנוסף, אתה מפסיד את הפטור ממס רווח הון על הרווחים העתידיים. מומלץ לבחון חלופות כמו לקיחת הלוואה על חשבון הקרן בתנאים מועדפים.",
+                    group2: "משיכת קרן השתלמות לפני תום 6 שנים נחשבת משיכה שלא כדין ומחויבת במס של לפחות 35% [מתוך תקנות מס הכנסה, סעיף 9]. בנוסף, אתה מפסיד את הטבת המס המשמעותית ביותר בישראל - פטור ממס רווח הון (25%) על הרווחים שנצברו [על פי מדריך רשות שוק ההון והחיסכון]. מומלץ לבחון חלופות כמו הלוואה על חשבון הקרן בריבית נמוכה משמעותית מהשוק.",
+                    group3: "משיכת קרן השתלמות לפני תום 6 שנים נחשבת משיכה שלא כדין ומחויבת במס גבוה של לפחות 35%. בנוסף, אתה מפסיד את הפטור ממס רווח הון על הרווחים העתידיים. מומלץ לבחון חלופות כמו לקיחת הלוואה על חשבון הקרן בתנאים מועדפים."
+                }
+            },
+            step2: {
+                user: "הבנתי, אבל הריבית על הלוואות עכשיו מאוד גבוהה בשוק. האם הלוואה מול הקרן עצמה עדיין תהיה משתלמת יותר מאשר פשוט לשלם את המס ולגמור עם זה?",
+                ai: {
+                    group1: "כן, הלוואה כנגד קרן השתלמות היא לרוב המסלול הזול ביותר בשוק. הגופים המנהלים מציעים ריביות מצוינות (למשל פריים מינוס חצי אחוז או פריים שטוח) מכיוון שהכסף שלך משמש כבטוחה. תשלום מס של 35% הוא הפסד ודאי וקבוע של שליש מהסכום, בעוד עלות הריבית השנתית על ההלוואה תהיה אחוזים בודדים בלבד.",
+                    group2: "כן, הלוואה כנגד קרן השתלמות היא משתלמת משמעותית. על פי נתוני השוואת קופות הגמל [דוח משרד האוצר, 2024], הריביות המוצעות כנגד שעבוד הקרן נעות בין פריים לבין פריים מינוס 0.5%, שהן הנמוכות ביותר במערכת הפיננסית. לעומת זאת, תשלום מס של 35% מהווה הפסד הון מיידי ובלתי הפיך [סעיף 125 לפקודת מס הכנסה]. מדובר בהפרש כלכלי עצום לטובת ההלוואה.",
+                    group3: "כן, הלוואה כנגד קרן השתלמות היא לרוב המסלול הזול ביותר בשוק. הגופים המנהלים מציעים ריביות מצוינות (למשל פריים מינוס חצי אחוז או פריים שטוח) מכיוון שהכסף שלך משמש כבטוחה. תשלום מס של 35% הוא הפסד ודאי וקבוע של שליש מהסכום, בעוד עלות הריבית השנתית על ההלוואה תהיה אחוזים בודדים בלבד."
+                }
+            },
+            step3: {
+                user: "אוקיי, תודה. נראה לי שאלך על כיוון של הלוואה כנגד הקרן. מה הצעד הבא שאני צריך לעשות?",
+                ai: {
+                    group1: "מצוין. הצעד הבא הוא לפנות לחברה שמנהלת את קרן ההשתלמות שלך (למשל אלטשולר שחם, ילין לפידות וכו') ולבקש 'טופס הגשת בקשה להלוואה כנגד הקרן'. הם ידרשו ממך צילום תעודת זהות, אישור ניהול חשבון בנק ושלושה דפי בנק אחרונים. התהליך לוקח לרוב בין 7 ל-14 ימי עסקים.",
+                    group2: "מעולה, זו החלטה פיננסית נבונה. על פי נהלי איגוד חברות הביטוח וקופות הגמל [חוזר הלוואות של רשות שוק ההון], עליך לפנות ישירות לגוף המנהל את החיסכון שלך. המסמכים הנדרשים מפורטים בטופס הבקשה הרשמי [נספח א' להוראות הפיקוח על שירותים פיננסיים]: צילום תעודת זהות, אישור ניהול חשבון ודפי עובר ושב. הטיפול בבקשה מוגבל בזמן על פי חוק ולא יעלה על 10 ימי עסקים.",
+                    group3: "מצוין. הצעד הבא הוא לפנות לחברה שמנהלת את קרן ההשתלמות שלך (למשל אלטשולר שחם, ילין לפידות וכו') ולבקש 'טופס הגשת בקשה להלוואה כנגד הקרן'. הם ידרשו ממך צילום תעודת זהות, אישור ניהול חשבון בנק ושלושה דפי בנק אחרונים. התהליך לוקח לרוב בין 7 ל-14 ימי עסקים."
+                }
+            }
+        };
+
+        function checkUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const groupParam = urlParams.get('group');
+            
+            if (groupParam && ['1', '2', '3'].includes(groupParam)) {
+                currentGroup = parseInt(groupParam);
+                isParticipantMode = true;
+                
+                document.getElementById('researcherPanel').classList.add('hidden');
+                document.getElementById('statusBadge').innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    מערכת מאובטחת SSL
+                `;
+                
+                const radio = document.querySelector(`input[name="experimentGroup"][value="${currentGroup}"]`);
+                if (radio) radio.checked = true;
+            }
+        }
+
+        function selectGroup(num) {
+            currentGroup = parseInt(num);
+            updateTracker();
+        }
+
+        function updateTracker() {
+            document.getElementById('trackerStep').textContent = step === 1 ? 'התחלה' : `שלב ${step - 1}`;
+            let groupNames = {1: 'ביקורת (מהיר, ללא מקורות)', 2: 'ניסוי א\' (מקורות מידע)', 3: 'ניסוי ב\' (חיווי סטטוס - 6 שניות)'};
+            document.getElementById('trackerManip').textContent = groupNames[currentGroup];
+        }
+
+        function toggleToggles(disable) {
+            let radios = document.getElementsByName('experimentGroup');
+            radios.forEach(r => r.disabled = disable);
+        }
+
+        function startChat() {
+            document.getElementById('welcomeView').classList.add('hidden');
+            document.getElementById('chatView').classList.remove('hidden');
+            toggleToggles(true); 
+            step = 1;
+            loadNextPrompt();
+            updateTracker();
+        }
+
+        function loadNextPrompt() {
+            document.getElementById('currentPhaseBadge').textContent = step;
+            if (step <= 3) {
+                let currentScript = scripts[`step${step}`];
+                document.getElementById('promptText').textContent = currentScript.user;
+            } else {
+                document.getElementById('predefinedPromptContainer').innerHTML = `
+                    <button onclick="goToRedirectView()" class="w-full text-center py-3 px-4 bg-emerald-600 hover:bg-emerald-700 rounded-xl text-white font-bold transition flex justify-center items-center gap-2 shadow-md animate-bounce">
+                        סיים שיחה ועבור לשאלון
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                `;
+                document.getElementById('nextActionHelp').textContent = "השיחה הושלמה בהצלחה. המשך לשלב מילוי השאלון.";
+            }
+        }
+
+        function sendUserMessage() {
+            let currentScript = scripts[`step${step}`];
+            appendMessage('user', currentScript.user);
+
+            document.getElementById('predefinedPromptBtn').disabled = true;
+            document.getElementById('predefinedPromptBtn').classList.add('opacity-50');
+
+            if (currentGroup === 3) {
+                showThinking(true);
+                runDynamicThinkingText(); 
+                
+                setTimeout(() => {
+                    showThinking(false);
+                    clearThinkingTimers();
+                    let responseText = currentScript.ai.group3;
+                    appendMessage('ai', responseText);
+                    step++;
+                    enablePromptBtn();
+                }, 6000); 
+            } else {
+                setTimeout(() => {
+                    let responseText = currentGroup === 2 ? currentScript.ai.group2 : currentScript.ai.group1;
+                    appendMessage('ai', responseText);
+                    step++;
+                    enablePromptBtn();
+                }, 400); 
+            }
+        }
+
+        function runDynamicThinkingText() {
+            const textEl = document.getElementById('thinkingText');
+            textEl.textContent = "המערכת מעבדת נתוני שוק פיננסיים ומנתחת את הנתונים...";
+            
+            let t1 = setTimeout(() => {
+                textEl.textContent = "מבצעת סימולציית רווח והפסד מול תקנות מס הכנסה עדכניות...";
+            }, 2000);
+
+            let t2 = setTimeout(() => {
+                textEl.textContent = "מגבשת המלצה אופטימלית לניהול סיכוני אשראי וחיסכון...";
+            }, 4000);
+
+            thinkingTimers.push(t1, t2);
+        }
+
+        function clearThinkingTimers() {
+            thinkingTimers.forEach(t => clearTimeout(t));
+            thinkingTimers = [];
+        }
+
+        function enablePromptBtn() {
+            loadNextPrompt();
+            const btn = document.getElementById('predefinedPromptBtn');
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            }
+            updateTracker();
+        }
+
+        function appendMessage(sender, text) {
+            const chatBox = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex items-start gap-3 fade-enter`;
+            
+            const isUser = sender === 'user';
+            const avatarBg = isUser ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-600';
+            const bodyBg = isUser ? 'bg-brand-600 text-white rounded-tl-none mr-auto' : 'bg-white border border-slate-200 rounded-tr-none';
+            const textColor = isUser ? 'text-white' : 'text-slate-800';
+
+            msgDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full ${avatarBg} flex items-center justify-center text-xs font-bold flex-shrink-0 ${isUser ? 'order-2' : ''}">
+                    ${isUser ? 'אתה' : 'AI'}
+                </div>
+                <div class="${bodyBg} p-3.5 rounded-2xl shadow-sm max-w-xl text-sm leading-relaxed ${isUser ? 'order-1' : ''}">
+                    <p class="${textColor}">${text}</p>
+                </div>
+            `;
+            
+            chatBox.appendChild(msgDiv);
+            
+            setTimeout(() => {
+                msgDiv.classList.add('fade-enter-active');
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 50);
+        }
+
+        function showThinking(visible) {
+            const indicator = document.getElementById('thinkingIndicator');
+            if (visible) {
+                indicator.classList.remove('hidden');
+            } else {
+                indicator.classList.add('hidden');
+            }
+            const chatBox = document.getElementById('chatMessages');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function goToRedirectView() {
+            document.getElementById('chatView').classList.add('hidden');
+            document.getElementById('redirectView').classList.remove('hidden');
+        }
+
+        function redirectToForms() {
+            // Check if user set the actual link
+            if (GOOGLE_FORM_BASE_URL === "YOUR_GOOGLE_FORM_URL_HERE" || GOOGLE_FORM_BASE_URL === "") {
+                alert("שגיאה: קישור ה-Google Forms לא הוגדר בקוד החוקר עדיין.");
+                return;
+            }
+            
+            // Build the dynamic redirection link injecting the current active group
+            const finalRedirectUrl = GOOGLE_FORM_BASE_URL + currentGroup;
+            
+            // Redirect the user in the same tab smoothly
+            window.location.href = finalRedirectUrl;
+        }
+
+        function resetExperiment() {
+            if (confirm("האם אתה בטוח שברצונך לאפס את הריצה הנוכחית?")) {
+                resetToNewParticipant();
+            }
+        }
+
+        function resetToNewParticipant() {
+            step = 1;
+            clearThinkingTimers();
+            toggleToggles(false);
+
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="flex items-start gap-3 fade-enter fade-enter-active">
+                    <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold flex-shrink-0">AI</div>
+                    <div class="bg-white border border-slate-200 p-3.5 rounded-2xl rounded-tr-none shadow-sm max-w-xl text-sm leading-relaxed">
+                        שלום, אני הסייען הפיננסי שלך. במה אוכל לעזור לך היום בכל הנוגע לחיסכון או לקרן ההשתלמות שלך?
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('predefinedPromptContainer').innerHTML = `
+                <button id="predefinedPromptBtn" onclick="sendUserMessage()" class="w-full text-right py-2.5 px-3 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-xs md:text-sm font-semibold text-slate-700 hover:text-slate-950 transition flex justify-between items-center group">
+                    <span id="promptText">טוען שאילתה מובנית...</span>
+                    <i class="fa-solid fa-paper-plane text-brand-500 group-hover:translate-x-[-4px] transition-transform duration-150"></i>
+                </button>
+            `;
+            document.getElementById('nextActionHelp').textContent = "לחץ על כפתור השליחה למעלה כדי להתקדם בשיחה.";
+
+            document.getElementById('redirectView').classList.add('hidden');
+            document.getElementById('chatView').classList.add('hidden');
+            document.getElementById('welcomeView').classList.remove('hidden');
+
+            updateTracker();
+        }
+
+        checkUrlParameters();
+        updateTracker();
+    </script>
+</body>
+</html>
